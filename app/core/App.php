@@ -74,14 +74,29 @@ class App {
     }
 
     private function parseUrl() {
-        if (isset($_GET['url'])) {
-            return explode('/', filter_var(
-                rtrim($_GET['url'], '/'), 
-                FILTER_SANITIZE_URL
-            ));
-        }
+    if (isset($_GET['url']) && $_GET['url'] !== '') {
+        $url = filter_var(
+            rtrim($_GET['url'], '/'),
+            FILTER_SANITIZE_URL
+        );
+
+        return explode('/', $url);
+    }
+
+    // Membaca URL dari PHP built-in server
+    $path = parse_url(
+        $_SERVER['REQUEST_URI'] ?? '/',
+        PHP_URL_PATH
+    );
+
+    $path = trim($path, '/');
+
+    if ($path === '') {
         return [];
     }
+
+    return explode('/', filter_var($path, FILTER_SANITIZE_URL));
+}
 
     private function notFound($message = "Resource tidak ditemukan") {
         http_response_code(404);
